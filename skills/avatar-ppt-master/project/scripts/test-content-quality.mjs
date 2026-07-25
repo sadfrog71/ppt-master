@@ -1,5 +1,9 @@
 #!/usr/bin/env node
-import { getLayoutRecord } from './skill-workflow-utils.mjs';
+import {
+  THEME_PAGES,
+  getLayoutRecord,
+  getMediaSlotsForLayout,
+} from './skill-workflow-utils.mjs';
 import { validateGoalSpec } from './validate-goal-spec.mjs';
 
 const slide = layout => ({
@@ -28,6 +32,14 @@ const valid = {
 
 const validErrors = validateGoalSpec(valid);
 assert(validErrors.length === 0, `valid fixture failed:\n${validErrors.join('\n')}`);
+
+const theme13Pages = THEME_PAGES.filter(page => page.themeKey === 'theme13');
+const theme13Covers = theme13Pages.filter(page => page.roles?.includes('cover'));
+const theme13MediaPages = theme13Pages.filter(page => getMediaSlotsForLayout(page.key).length > 0);
+assert(theme13Pages.length === 55, `expected 55 theme13 layouts, received ${theme13Pages.length}`);
+assert(theme13Covers.length === 5, `expected 5 theme13 covers, received ${theme13Covers.length}`);
+assert(theme13MediaPages.length === 11, `expected 11 theme13 media layouts, received ${theme13MediaPages.length}`);
+assert(getMediaSlotsForLayout('theme13_page038')[0]?.maxCount === 3, 'gallery media layout must expose three presettable slots');
 
 const invalid = structuredClone(valid);
 invalid.slides[2].props.points = [
